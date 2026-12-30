@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPAK - Pusdiklatpassus Kopassus</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-container">
+            <img src="LOGO PUSDIKLATPASSUS BARU.png" alt="Logo Pusdiklatpassus Baru" class="logo">
+            <div class="header-text">
+                <h1>PUSDIKLATPASSUS KOPASSUS</h1>
+                <p>Survei Persepsi Anti Korupsi (SPAK) — Zona Integritas</p>
+            </div>
+        </div>
+        <nav class="nav-tabs">
+            <button id="tab-survey" class="tab-btn active">Isi Survei</button>
+            <button id="tab-admin" class="tab-btn">Panel Admin & Rekap</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- HALAMAN SURVEI -->
+        <section id="survey-section" class="card">
+            <div class="section-intro">
+                <h2>Kuesioner Persepsi Anti Korupsi</h2>
+                <p>Penilaian Anda sangat berarti untuk menjaga integritas, transparansi, dan pelayanan bersih di lingkungan Pusdiklatpassus Kopassus (Sesuai Pedoman KemenPAN-RB & TNI AD).</p>
+            </div>
+
+            <form id="spak-form">
+                <fieldset>
+                    <legend>1. Data Responden</legend>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nama">Nama Lengkap *</label>
+                            <input type="text" id="nama" required placeholder="Masukkan nama lengkap">
+                        </div>
+                        <div class="form-group">
+                            <label for="no_hp">No. HP / WhatsApp *</label>
+                            <input type="tel" id="no_hp" required placeholder="08xxxxxxxxxx">
+                        </div>
+                        <div class="form-group">
+                            <label for="usia">Usia (Tahun) *</label>
+                            <input type="number" id="usia" min="15" max="90" required placeholder="Contoh: 30">
+                        </div>
+                        <div class="form-group">
+                            <label for="pendidikan">Pendidikan Terakhir *</label>
+                            <select id="pendidikan" required>
+                                <option value="">-- Pilih Pendidikan --</option>
+                                <option value="SD/Sederajat">SD / Sederajat</option>
+                                <option value="SMP/Sederajat">SMP / Sederajat</option>
+                                <option value="SMA/SMK/Sederajat">SMA / SMK / Sederajat</option>
+                                <option value="D1-D3">D1 - D3</option>
+                                <option value="D4/S1">D4 / S1</option>
+                                <option value="S2">S2</option>
+                                <option value="S3">S3</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="kategori">Status / Kategori Responden *</label>
+                            <div class="radio-group-kategori">
+                                <label class="radio-pill"><input type="radio" name="kategori" value="Organik" required><span>Organik</span></label>
+                                <label class="radio-pill"><input type="radio" name="kategori" value="Siswa"><span>Siswa</span></label>
+                                <label class="radio-pill"><input type="radio" name="kategori" value="ASN"><span>ASN</span></label>
+                                <label class="radio-pill"><input type="radio" name="kategori" value="Umum"><span>Umum</span></label>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>2. Penilaian Persepsi Anti Korupsi (6 Unsur SPAK)</legend>
+                    <p class="scale-info">Keterangan Bobot: <b>A</b> = Sangat Tidak Setuju (1) | <b>B</b> = Tidak Setuju (2) | <b>C</b> = Cukup Setuju (3) | <b>D</b> = Setuju (4) | <b>E</b> = Sangat Setuju (5)</p>
+                    <div id="questions-container"></div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>3. Kritik & Saran (Opsional)</legend>
+                    <div class="form-group">
+                        <textarea id="kritik_saran" rows="3" placeholder="Tuliskan masukan atau laporan terkait integritas pelayanan..."></textarea>
+                    </div>
+                </fieldset>
+
+                <button type="submit" id="submit-btn" class="btn-primary">Kirim Jawaban Survei</button>
+                <div id="form-status" class="status-msg"></div>
+            </form>
+        </section>
+
+        <!-- HALAMAN ADMIN -->
+        <section id="admin-section" class="card hidden">
+            <div id="admin-login-box" class="login-box">
+                <h2>Login Admin SPAK</h2>
+                <p>Masukkan Password untuk melihat rekapitulasi data.</p>
+                <input type="password" id="admin-pin" placeholder="Masukkan Password Admin">
+                <button id="login-btn" class="btn-primary">Masuk</button>
+                <p id="login-error" class="error-text"></p>
+            </div>
+
+            <div id="admin-dashboard" class="hidden">
+                <div class="admin-header">
+                    <div>
+                        <h2>Rekapitulasi Hasil SPAK</h2>
+                        <p id="sync-status">Menampilkan data terbaru...</p>
+                    </div>
+                    <div class="admin-actions">
+                        <button id="refresh-btn" class="btn-secondary">Muat Ulang</button>
+                        <button id="export-csv-btn" class="btn-secondary">Export CSV</button>
+                        <button id="logout-btn" class="btn-danger">Keluar</button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan KPI -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <span class="kpi-label">Total Responden</span>
+                        <span id="kpi-total" class="kpi-value">0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Nilai Rata-Rata (1-5)</span>
+                        <span id="kpi-avg5" class="kpi-value">0.00</span>
+                    </div>
+                    <div class="kpi-card highlight">
+                        <span class="kpi-label">Nilai Indeks SPAK (Skala 100)</span>
+                        <span id="kpi-ipk" class="kpi-value">0.00</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Mutu Integritas</span>
+                        <span id="kpi-mutu" class="kpi-value">-</span>
+                    </div>
+                </div>
+
+                <!-- Rekap Per Unsur (A s.d. E) -->
+                <h3>Distribusi Jawaban per Unsur (Jumlah Pemilih A s.d. E)</h3>
+                <div class="table-wrapper">
+                    <table id="rekap-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Unsur Anti Korupsi</th>
+                                <th>A (1)</th>
+                                <th>B (2)</th>
+                                <th>C (3)</th>
+                                <th>D (4)</th>
+                                <th>E (5)</th>
+                                <th>Rata-rata</th>
+                                <th>Konversi (100)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rekap-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Rekap Kategori Responden -->
+                <h3>Rekapitulasi Berdasarkan Status Responden</h3>
+                <div class="kpi-grid" id="kategori-summary"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Pusdiklatpassus Kopassus — Batujajar, Kabupaten Bandung Barat</p>
+    </footer>
+
+    <script src="app.js?v=1"></script>
+</body>
+</html>
